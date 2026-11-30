@@ -206,9 +206,9 @@ def gate(root, st, d, target, args):
             return False, f"protected paths touched {touched[:5]}: need --approved-protected \"user approval reason\""
         if touched:
             st["approvals"].append({"type": "protected-paths", "reason": ap, "files": touched})
-        r = run_verify(root, full=True, quiet=False)
-        if r["status"] != "PASS":
-            return False, f"verify {r['status']}: fix and re-run from this stage (never 'until green')"
+        r = run_verify(root, full=True, quiet=False, attest=opt(args, "--attest"))
+        if r["status"] not in ("PASS", "ATTESTED"):
+            return False, f"verify {r['status']}: fix and re-run from this stage (never 'until green'); if the toolchain ran elsewhere, pass --attest \"where, what, numbers\""
         base = (st.get("baseline") or {}).get("warnings", 0)
         if r["counts"]["warn"] > base and not opt(args, "--accept-residue"):
             return False, f"warnings grew {base} -> {r['counts']['warn']}: fix or --accept-residue \"owner + expiry\""
@@ -220,7 +220,7 @@ def gate(root, st, d, target, args):
         if feature and not os.path.exists(os.path.join(d, "review.md")):
             write(os.path.join(d, "review.md"), read(template("review-feature.md")).replace("{title}", st["text"]))
             extra_msg = f"\nreview scaffold: .kmg/requests/{st['id']}/review.md (review the diff against plan.md, fill every section)"
-        return True, f"verify PASS (full) tree={r['fingerprint']} warnings={r['counts']['warn']} (baseline {base}){extra_msg}"
+        return True, f"verify {r['status']} (full) tree={r['fingerprint']} warnings={r['counts']['warn']} (baseline {base}){extra_msg}"
     if target == "R7":
         if (st.get("verify") or {}).get("code_fingerprint") != tree_fingerprint(root, docs_cfg(rules)["paths"]):
             return False, "code changed since R6 verify (documentation edits are allowed): re-run from R6"
@@ -262,9 +262,9 @@ def gate(root, st, d, target, args):
             if not docs and len(dn.strip()) < 10:
                 return False, "no doc changed: update the relevant document or give --docs-note \"why no documentation is affected\""
             note = ("docs: " + ", ".join(docs[:8])) if docs else f"no doc change: {dn}"
-        r = run_verify(root, full=True, quiet=False)
-        if r["status"] != "PASS":
-            return False, f"final verify {r['status']} after documentation: fix and re-run this stage"
+        r = run_verify(root, full=True, quiet=False, attest=opt(args, "--attest"))
+        if r["status"] not in ("PASS", "ATTESTED"):
+            return False, f"final verify {r['status']} after documentation: fix and re-run this stage (or --attest)"
         st["verify"] = {"status": r["status"], "fingerprint": r["fingerprint"], "warnings": r["counts"]["warn"], "toolchain": r["toolchain"], "at": r["at"], "stage": "R8"}
         return True, note
     if target == "R9":
@@ -286,7 +286,7 @@ def gate(root, st, d, target, args):
 
 
 def cmd_advance(root, args):
-    pos = [a for a in args if not a.startswith("--") and a not in {opt(args, f) for f in ("--class", "--trigger", "--files", "--layers", "--plan", "--approved", "--expand-scope", "--approved-protected", "--accept-residue", "--review", "--security", "--docs-note", "--done", "--improved", "--remaining")}]
+    pos = [a for a in args if not a.startswith("--") and a not in {opt(args, f) for f in ("--class", "--trigger", "--files", "--layers", "--plan", "--approved", "--expand-scope", "--approved-protected", "--accept-residue", "--review", "--security", "--docs-note", "--done", "--improved", "--remaining", "--attest")}]
     rid, target = (pos[0], pos[1]) if len(pos) >= 2 else (None, pos[0] if pos else None)
     if target not in STAGES:
         print("usage: request advance <id> <R1..R10> [options]", file=sys.stderr)

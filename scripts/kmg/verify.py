@@ -157,7 +157,7 @@ def toolchain(root, det, rules, full):
     return out, {"requested": True, "steps": ran}
 
 
-def run_verify(root, full=False, quiet=False):
+def run_verify(root, full=False, quiet=False, attest=None):
     ensure_kmg(root)
     rules_path = os.path.join(kmg_dir(root), "rules.json")
     rules = load_json(rules_path)
@@ -171,6 +171,15 @@ def run_verify(root, full=False, quiet=False):
     findings += tcf
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in ("error", "warn", "blocked")}
     status = "FAIL" if counts["error"] else ("BLOCKED" if counts["blocked"] else "PASS")
+    # Toolchain unavailable here but run elsewhere (e.g. the IDE on the developer machine): an explicit,
+    # recorded attestation turns BLOCKED into ATTESTED. ATTESTED is never PASS: certify reports it as residue.
+    tc_blocked = [f for f in findings if f["severity"] == "blocked" and f["check"] in ("build", "test", "format", "vulnerable-packages")]
+    if status == "BLOCKED" and attest and len(tc_blocked) == counts["blocked"] and len(attest.strip()) >= 15:
+        status = "ATTESTED"
+        tcinfo["attestation"] = attest.strip()
+        for f in tc_blocked:
+            f["severity"] = "attested"
+        counts["blocked"] = 0
     result = {"at": now(), "skill_version": SKILL_VERSION, "full": full, "fingerprint": tree_fingerprint(root), "status": status,
               "counts": counts, "toolchain": tcinfo, "projects": len(det["projects"]), "findings": findings}
     save_json(os.path.join(kmg_dir(root), "temp", "verify-full.json" if full else "verify.json"), result)
@@ -182,7 +191,9 @@ def run_verify(root, full=False, quiet=False):
             print("  toolchain: " + ", ".join(f"{k}={v}" for k, v in tcinfo["steps"].items()))
         elif not full:
             print("  toolchain: not run (add --full for build/test/format/vulnerability scan)")
-        order = {"error": 0, "blocked": 1, "warn": 2}
+        if tcinfo.get("attestation"):
+            print(f"  toolchain ATTESTED (not machine-verified here): {tcinfo['attestation']}")
+        order = {"error": 0, "blocked": 1, "warn": 2, "attested": 3}
         for f in sorted(findings, key=lambda x: order[x["severity"]])[:60]:
             msg = f["message"].replace("\n", "\n      ")
             print(f"  [{f['severity'].upper():7}] {f['check']:20} {f['where']}  {msg}")
@@ -192,5 +203,6 @@ def run_verify(root, full=False, quiet=False):
 
 
 def command(root, args):
-    r = run_verify(root, full="--full" in args)
-    return {"PASS": 0, "FAIL": 1, "BLOCKED": 3}[r["status"]]
+    attest = args[args.index("--attest") + 1] if "--attest" in args and args.index("--attest") + 1 < len(args) else None
+    r = run_verify(root, full="--full" in args, attest=attest)
+    return {"PASS": 0, "ATTESTED": 0, "FAIL": 1, "BLOCKED": 3}[r["status"]]

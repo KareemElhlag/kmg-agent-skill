@@ -66,6 +66,9 @@ def run(cmd, cwd=None, timeout=900):
     """Run a command, return (exit_code, combined_output). exit 127 when the tool is missing."""
     if shutil.which(cmd[0]) is None:
         return 127, f"{cmd[0]}: not found"
+    if cmd[0] == "git":
+        # Non-ASCII paths (e.g. Arabic) must come back as real names, not quoted octal escapes.
+        cmd = ["git", "-c", "core.quotepath=false"] + list(cmd[1:])
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -136,7 +139,8 @@ class Out:
 
 
 def slug(text, n=40):
-    s = re.sub(r"[^\w]+", "-", text.strip().lower(), flags=re.UNICODE).strip("-")
+    # ASCII only: request folders must be safe on every OS and in every tool (Arabic requests get a numbered id).
+    s = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
     return (s[:n] or "request").strip("-")
 
 

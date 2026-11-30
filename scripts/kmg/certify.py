@@ -22,11 +22,13 @@ def run_certify(root, rid=None, quiet=False, skip_tests=False):
         add("verification", "BLOCKED", "no full verify evidence: run `kmg.py verify --full`")
     elif ev["fingerprint"] != fp:
         add("verification", "FAIL", f"evidence is stale (verified tree {ev['fingerprint']} != current {fp}): re-run verify --full")
-    elif ev["status"] != "PASS":
+    elif ev["status"] not in ("PASS", "ATTESTED"):
         add("verification", "FAIL", f"verify {ev['status']} errors={ev['counts']['error']}")
     else:
         steps = ev.get("toolchain", {}).get("steps", {})
-        if skip_tests or "test" not in steps:
+        if ev["status"] == "ATTESTED":
+            add("toolchain", "RESIDUE", "ATTESTED, not machine-verified: " + ev["toolchain"].get("attestation", ""))
+        elif skip_tests or "test" not in steps:
             add("tests", "BLOCKED", "tests did not run in the verified evidence")
         else:
             add("tests", "PASS" if steps["test"] == "PASS" else "FAIL", f"test={steps['test']}")
