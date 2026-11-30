@@ -1,0 +1,14 @@
+# Created By: Karim-(KaReem Elhlag)-Abdelhady
+# Copy to .github/workflows/ci.yml. Runs the same gate the agent runs locally.
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }   # path may differ: point to the folder that holds global.json
+      - name: KMG verify (layers, code rules, secrets + build/test/format/vulnerabilities)
+        run: python3 docs/kmg-agent-skill/scripts/kmg.py verify --full
+      # Integration tests use Testcontainers: the runner already provides Docker.

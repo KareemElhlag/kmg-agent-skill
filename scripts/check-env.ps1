@@ -68,34 +68,40 @@ if (-not $docker) {
 $psOut = & docker ps --format '{{.Names}}|{{.Image}}|{{.Status}}|{{.RunningFor}}' 2>$null
 if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: docker present but not readable (daemon down or permissions).' -ForegroundColor Red; exit 2 }
 
-$newestBin = $scanDirs | ForEach-Object {
-    Get-ChildItem -Path $_ -Recurse -Filter '*.dll' -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -match '\\bin\\' }
-} | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+# Only containers listed in runtime.services are application containers that can go stale.
+# Infrastructure containers (databases, brokers) never run project binaries and are ignored.
+$appServices = @()
+if ($cfg -and $cfg.runtime -and $cfg.runtime.services) { $appServices = @($cfg.runtime.services) }
+$script:newestBin = $null
+$script:binScanned = $false
+function Get-NewestBinary {
+    if (-not $script:binScanned) {
+        $script:binScanned = $true
+        $script:newestBin = $scanDirs | ForEach-Object {
+            Get-ChildItem -Path $_ -Recurse -Filter '*.dll' -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match '[\\/](bin)[\\/]' -and $_.FullName -notmatch 'Tests' }
+        } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    }
+    return $script:newestBin
+}
 
 if (-not $psOut) {
     Write-Host 'OK: docker reachable; no containers running (nothing to go stale).'
 } else {
-    # Compute the newest binary ONCE - it is a property of the tree, not of any
-    # single container, and a 20s scan must not run once per container.
-    $scanDirs = @()
-    if ($cfg -and $cfg.paths -and $cfg.paths.services) {
-        $cfg.paths.services.PSObject.Properties | ForEach-Object { $scanDirs += Join-Path $ProjectRoot $_.Value }
-    }
-    if ($scanDirs.Count -eq 0 -and $cfg -and $cfg.paths -and $cfg.paths.repoRoot) { $scanDirs += $cfg.paths.repoRoot }
-    if ($scanDirs.Count -eq 0) { $scanDirs += $ProjectRoot }
-
     Write-Host '--- running containers ---'
     $psOut | ForEach-Object {
         $parts = $_ -split '\|'
         if ($Services -and ($parts[0] -notin $Services -and $parts[1] -notmatch ($Services -join '|'))) { return }
         Write-Host ("  {0,-32} {1,-40} {2}" -f $parts[0], $parts[1], $parts[2])
+        $isApp = ($appServices.Count -gt 0) -and ($appServices | Where-Object { $parts[0] -like "*$_*" })
+        if (-not $isApp) { Write-Host '    (not listed in runtime.services - staleness not evaluated)' -ForegroundColor DarkGray; return }
 
         # started-at readback per P2.5
         $insp = & docker inspect $parts[0] --format '{{.State.StartedAt}}' 2>$null
         if ($LASTEXITCODE -eq 0) {
             $startedAt = [datetime]$insp
 
+            $newestBin = Get-NewestBinary
             if ($newestBin -and $newestBin.LastWriteTime -gt $startedAt) {
                 $staleMin = [int]((New-TimeSpan $startedAt $newestBin.LastWriteTime).TotalMinutes)
                 if ($staleMin -ge $StaleMinutes) {

@@ -2,6 +2,8 @@
 
 # KMG Engineering Playbook
 
+> Examples (Paid-Pack, tenants, MediatR) come from the ERP deployment this was distilled from. In a project that differs (e.g. stores instead of tenants, a custom dispatcher), apply the principle and read the project's own `.kmg/architecture.md` for the concrete shape.
+
 **Status:** living document — an audit trail of how complex systems are engineered, not a static spec.
 **Scope:** governs every change — a one-line fix, a feature, the fallout of a review, or a documentation edit.
 **Hard rule:** every mandatory rule must be anchored to a real defect class with real evidence. Where a practice is
@@ -105,7 +107,7 @@ Domain Entity → Application (Command/Query + Handler) → Infrastructure (Repo
 | **API** | Thin controllers: route, send, `Ok(result)` / `BadRequest(result)` | Business logic, SQL, direct DbContext queries |
 | **Frontend** | Components + permission/entitlement guard hooks | `any` types; rules enforced *only* client-side |
 
-### 3.2 CQRS + MediatR patterns
+### 3.2 CQRS patterns (MediatR or an in-process dispatcher)
 
 - **Command/Query records** as immutable request types; handlers return `Result<T>` — **`Result<T>` over exceptions**
   for all business-validation outcomes. Exceptions remain appropriate for infrastructure/catastrophic failures and
@@ -258,19 +260,20 @@ A review that produces no registered row produces nothing durable.
 
 ## §7 — Known-Gap Discipline
 
-## §7.1 — v2 Quality, Performance, and Reliability Gates
+### §7.1 — v2 Quality, Performance, and Reliability Gates
 
 The detailed acceptance rules live in `QUALITY_GATES.md`, `PERFORMANCE.md`, and `NETWORK_AND_JOBS.md`. They are part
 of the protocol, not optional reading, when a change touches a hot path, service boundary, realtime channel, or job.
 The review record must preserve baseline and changed measurements separately. Complexity, new warnings, missing
 timeouts, non-idempotent retries, and unverified runtime behavior are gates with an explicit decision; they are not
-silently deferred. Use `templates/feature-review.md` to register the decision and residue.
+silently deferred. Use `templates/feature-review.md` (or `kmg.py request`, see `REQUEST_LIFECYCLE.md`) to register the decision and residue.
 
 Honesty is part of the protocol. Every unenforced behavior is recorded as a **Known Gap** with its evidence path and
 a next action: the failing SLO, the raw SQL in the wrong layer, the secret-scan that is documented but not CI-gated,
 the surface unproven at its required tiers. A gap imported into a mandatory baseline is a lie; a baseline that hides
 its gaps is worse. Re-baseline measurements per feature rather than quoting old numbers as current truth.
-# Senior Monitor (mandatory post-work certification)
+
+## §8 — Senior Monitor (mandatory post-work certification)
 
 Senior Monitor is the final independent stage after implementation, focused tests, and normal review. It must not
 rubber-stamp the implementer's conclusion.
@@ -280,4 +283,4 @@ performance, runtime visibility, networking, jobs, observability, and rollback. 
 `CERTIFIED_WITH_RESIDUE`, `REWORK_REQUIRED`, or `BLOCKED`. Only the first two may be reported as complete; residue
 requires an owner, due stage, and explicit risk. Missing evidence is blocked, never an implicit pass.
 
-Use `SENIOR_MONITOR.md` for the rubric and `scripts/senior-monitor.ps1` for deterministic checks.
+Use `SENIOR_MONITOR.md` for the rubric and `scripts/senior-monitor.ps1` for mechanical pre-checks and `kmg.py certify` for the evidence-bound decision.

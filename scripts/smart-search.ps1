@@ -1,12 +1,10 @@
 # Created By: Karim-(KaReem Elhlag)-Abdelhady
-# smart-search.ps1 - targeted symbol/content search (SKILL.md section 3: search first, read second).
-#
-# Budget rationale: a bounded search with line numbers + a narrow read around the hit
-# replaces most full-file reads (~85% token saving vs sweeping the tree).
+# smart-search.ps1 - targeted symbol/content search (search first, read second).
+# Total output is capped at -MaxResults lines (not per file). Tools: ripgrep, else git grep.
 #
 # Usage:
-#   scripts/smart-search.ps1 -Pattern "GrantIntegrationEntitlements"
-#   scripts/smart-search.ps1 -Pattern "PaidFlagKey" -Path services -Glob "*.cs" -Context 2
+#   scripts/smart-search.ps1 -Pattern "UniqueConstraintException"
+#   scripts/smart-search.ps1 -Pattern "IClock" -Path src -Glob "*.cs" -Context 2 -MaxResults 20
 
 param(
     [Parameter(Mandatory = $true)][string]$Pattern,
@@ -16,37 +14,25 @@ param(
     [int]$Context = 0,
     [switch]$IgnoreCase
 )
-
 $ErrorActionPreference = 'Stop'
-$Root = Split-Path -Parent $PSScriptRoot
 
-# ---- tool selection: ripgrep > git grep > findstr ----------------------------
-$rg = Get-Command rg -ErrorAction SilentlyContinue
-
-if ($rg) {
-    $args = @($Pattern, $Path, '--line-number', '--max-count', $MaxResults)
-    if ($Glob)      { $args += @('--glob', $Glob) }
-    if ($IgnoreCase){ $args += '-i' }
-    if ($Context -gt 0) { $args += @('-C', $Context) }
-    & rg @args
+if (Get-Command rg -ErrorAction SilentlyContinue) {
+    $rgArgs = @($Pattern, $Path, '--line-number', '--glob', '!**/bin/**', '--glob', '!**/obj/**', '--glob', '!**/node_modules/**')
+    if ($Glob)       { $rgArgs += @('--glob', $Glob) }
+    if ($IgnoreCase) { $rgArgs += '-i' }
+    if ($Context -gt 0) { $rgArgs += @('-C', $Context) }
+    $lines = & rg @rgArgs
 }
 elseif (Get-Command git -ErrorAction SilentlyContinue) {
-    $args = @('grep', '-n')
-    if ($IgnoreCase) { $args += '-i' }
-    if ($Context -gt 0) { $args += @('-C', $Context) }
-    $args += @('--max-count', $MaxResults, $Pattern, '--', $Path)
-    if ($Glob) { $args += @('*', $Glob) | Select-Object -Unique }  # git grep globs differ; best effort
-    & git @args
+    $gArgs = @('grep', '-n')
+    if ($IgnoreCase) { $gArgs += '-i' }
+    if ($Context -gt 0) { $gArgs += @('-C', $Context) }
+    $gArgs += @($Pattern, '--', $(if ($Glob) { "$Path/$Glob" } else { $Path }))
+    $lines = & git @gArgs
 }
-else {
-    $findstrArgs = @('/N', '/P')
-    if ($IgnoreCase) { $findstrArgs += '/I' }
-    if ($Context -gt 0) { $findstrArgs += @('/C', $Context) }  # literal context lines; approximate
-    if (-not $Glob) { $Glob = '*' }
-    $findstrArgs += $Pattern
-    & findstr.exe $findstrArgs (Get-ChildItem -Recurse -File -Filter $Glob -Path $Path).FullName
-}
+else { throw 'Neither ripgrep (rg) nor git is available.' }
 
+$total = @($lines).Count
+@($lines) | Select-Object -First $MaxResults
 Write-Host ''
-Write-Host "[budget] $MaxResults hit(s) shown. Read a bounded window around the decisive hit" -ForegroundColor DarkGray
-Write-Host '[budget] (offset/limit), never the whole file. One pass per file.' -ForegroundColor DarkGray
+Write-Host "[budget] showing $([Math]::Min($total,$MaxResults)) of $total line(s). Read a bounded window around the decisive hit, never the whole file." -ForegroundColor DarkGray

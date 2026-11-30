@@ -1,7 +1,7 @@
 # Created By: Karim-(KaReem Elhlag)-Abdelhady
 # run-task-pipeline.ps1 - the automation engine: one command, P0->P11 pre-flight executed for you.
 #
-# What it automates (~92% of exploration/diagnosis work):
+# LEGACY pre-flight (scaffolds + searches). Prefer `kmg.py request` (enforced lifecycle). What it does:
 #   P0  - verbatim intake: writes the task statement to temp/task-intake.txt (no paraphrase).
 #   P1  - classification scaffold: emits the class table skeleton into the run record.
 #   P2  - blast radius scaffold: emits the touched-layers table skeleton.

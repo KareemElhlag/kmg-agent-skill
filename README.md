@@ -1,8 +1,6 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill v2.1.0
-
-Current release: **2.3.0**
+# kmg-agent-skill v2.5.0
 
 **Author / Developer / Owner:** Karim-(KaReem Elhlag)-Abdelhady
 **Contact Email:** kareemelhlag@gmail.com
@@ -18,12 +16,23 @@ defect class, not to generic best practice.
 
 | File | Purpose |
 |---|---|
+| `ONBOARDING.md` | First run on a project: detect, ask 11 questions in 3 rounds, place `.kmg/` files, derive rules. |
+| `REQUEST_LIFECYCLE.md` | Request stages R0 to R10, their gates, evidence, and the laws that bind them. |
+| `FEATURE_WORKFLOWS.md` | create-feature and update-feature: plan (user-approved), implement, review, document. |
+| `CHECKS.md` | Exactly what `kmg.py verify` and `certify` check, and the honest gaps. |
+| `SENIOR_MONITOR.md` | Certification rubric (engine: `kmg.py certify`). |
+| `scripts/senior-monitor.ps1` | Mechanical pre-check (secret filenames and content, test inventory); never certifies by itself. |
+| `scripts/certify.ps1` | Wrapper for `kmg.py certify`. |
+| `SERVICE_EXTRACTION_PLAYBOOK.md` | Procedure for extracting a service from a monolith. |
+| `scripts/kmg.py` (+ `kmg/`) | The engine: `onboard`, `verify [--full]`, `request`, `certify`, `status`. Python 3 stdlib only. `scripts/kmg.ps1` is the Windows shim. |
+| `templates/ci-dotnet.yml`, `templates/pre-commit.sh` | CI workflow and git hook that run the same gate. |
 | `SKILL.md` | The skill entry point: when to load it, token budgeting rules, temp isolation policy, the ten non-negotiables. |
 | `PLAYBOOK.md` | The full engineering playbook: task protocol, environment sync, clean architecture (DDD/CQRS/MediatR/EF Core), the Paid-Pack Triple, write-shape guard, evidence & live readback. |
 | `QUALITY_GATES.md` | Feature/review gates, complexity limits, maintainability rules, and accept/reject vocabulary. |
 | `PERFORMANCE.md` | Baselines, deltas, API/database/UI/job metrics, and default performance budgets. |
 | `NETWORK_AND_JOBS.md` | HTTP, SignalR, messaging, retry, idempotency, outbox, and job rules. |
-| `roles/*.md` | General, .NET, and Frontend architect/designer/security review roles with routing rules. |
+| `MULTI_AGENT_ORCHESTRATION.md` | Implementer, reviewer/fixer, security, UX, and Senior Monitor council protocol for multi-agent work. |
+| `roles/*.md` | General, .NET, Frontend, Flutter/Dart, Security/Pentest, and UX architect/designer/security review roles with routing rules. |
 | `templates/structure.md` | Template for documenting a project's layer/membership structure and blast-radius mapping. |
 | `templates/business.md` | Template for documenting business rules, commercial packs, entitlements, and money invariants. |
 | `templates/workflow.md` | Template for task run records: stages, results, deltas, denominators, residue. |
@@ -33,11 +42,8 @@ defect class, not to generic best practice.
 | `scripts/smart-search.ps1` | Targeted symbol search with bounded output — search first, read second (~85% token saving). |
 | `scripts/read-blueprints.ps1` | Instant, bounded read of the blueprint set (structure → business → workflow, then project blueprints). |
 | `scripts/check-env.ps1` | P2.5 container/runtime sync readback: stale-container detection, port checks, dotnet watch vs run. |
-| `scripts/run-task-pipeline.ps1` | The pre-flight engine: automates P0 intake → P1/P2 scaffolds → P2.5 env readback → P3 blueprints → P4 searches in one command (~92% of exploration automated). |
+| `scripts/run-task-pipeline.ps1` | The pre-flight engine: automates P0 intake → P1/P2 scaffolds → P2.5 env readback → P3 blueprints → P4 searches in one command (scaffolds and searches only; use kmg.py request for the enforced lifecycle). |
 | `scripts/validate-quality-gates.ps1` | Checks required v2 files, local-only file isolation, version, and public-tree secret patterns. |
-| `SENIOR_MONITOR.md` | Mandatory post-work certification rubric and fail-closed decision model. |
-| `scripts/senior-monitor.ps1` | Deterministic post-work hygiene/evidence gate; raw output stays in `temp/`. |
-| `SERVICE_EXTRACTION_PLAYBOOK.md` | Reusable, fail-closed procedure for extracting a bounded service and reducing legacy-service coupling. |
 
 ---
 
@@ -67,7 +73,13 @@ running service. `SKIPPED`/`BLOCKED`/`GATED` never count as passed.
 Copy a template per task and fill only what applies; delete nothing silently. The templates encode the exact
 tables the playbook's evidence contract expects, so a filled template *is* a compliant record.
 
-### 5. Set up the local layer (once per machine)
+### 5. Onboard the project (once per repository) and set up the local layer (once per machine)
+
+```bash
+python scripts/kmg.py onboard --questions   # agent asks them, then: onboard --answers answers.json
+python scripts/kmg.py verify --full         # read the code and run build/test/format/vulnerability scan
+```
+
 
 ```bash
 cp project.config.example project.config.json   # then fill paths/ports/API bases
