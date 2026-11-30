@@ -70,7 +70,12 @@ def build_rules(profile_answers, det=None):
 
 
 def _doc_paths(a):
-    home = str(a.get("docs_home") or "docs/")
-    top = home.strip("/").split("/")[0] if home not in ("Other", ".kmg/") else "docs"
-    paths = [f"{top}/**", "*.md", ".kmg/*.md"]
-    return sorted(set(paths))
+    """Documentation globs from the docs home: up to and including a 'docs' segment, never a whole source tree."""
+    home = str(a.get("docs_home") or "docs/").replace("\\", "/").strip("/")
+    if home in ("Other", ".kmg"):
+        home = "docs"
+    segs = home.split("/")
+    if "docs" in [x.lower() for x in segs]:
+        i = [x.lower() for x in segs].index("docs")
+        home = "/".join(segs[:i + 1])
+    return sorted({f"{home}/**", "*.md", ".kmg/*.md"})

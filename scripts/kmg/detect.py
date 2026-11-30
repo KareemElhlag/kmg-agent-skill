@@ -81,7 +81,7 @@ def detect(root):
     }
     for f in files:
         if f.endswith(".cs") and "/Migrations/" not in f.replace("\\", "/"):
-            if re.search(r"class\s+\w+\s*:\s*(\w+\.)?(\w*DbContext)\b", read(f)):
+            if re.search(r"class\s+\w+\s*(<[^>]*>)?\s*(\([^)]*\))?\s*:\s*(\w+\.)?(\w*DbContext)\b", read(f)):
                 d["dbcontexts"].append(rel(root, f))
         if f.endswith("ModelSnapshot.cs"):
             d["migrations"].append(rel(root, f))

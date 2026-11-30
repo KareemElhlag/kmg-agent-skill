@@ -7,3 +7,6 @@ field-lessons.md
 
 __pycache__/
 *.pyc
+
+# IDE
+.vs/
