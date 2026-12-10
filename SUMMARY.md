@@ -1,8 +1,16 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill: Deliverable Summary (v2.6.0)
+# kmg-agent-skill: Deliverable Summary (v2.7.0)
 
 **Owner:** Karim-(KaReem Elhlag)-Abdelhady
+
+## What changed in 2.7.0
+- **Clean frontend code:** `CLEAN_FRONTEND.md`. Section 1 (any stack): one source of truth, drafts apart from saved data, derived
+  values computed, small components with layout/behavior/data split, type checks + linter + formatter, runtime validation at the
+  boundary, request failure vs invalid input vs render crash. Section 2 (React only): where each kind of state lives, `useX` hooks,
+  composition through children/slots, strict TypeScript + ESLint Hooks rules + Prettier, query error states, Error Boundaries per
+  section, field-level form errors. A product-screen example maps each value to its home. Linked from `SKILL.md` and the frontend
+  and Flutter roles; states and abstraction rules point to `UI_UX_WORKFLOW.md` and `ANTI_SLOP.md` instead of repeating them.
 
 ## What changed in 2.6.0
 - **Anti-slop, while writing:** `ANTI_SLOP.md` + `kmg.py slop` and `request slop <id>`: 20 rules (code, UI, text) and an English/Arabic
@@ -30,7 +38,7 @@
 | File | Role |
 |---|---|
 | `SKILL.md` | Lean entry point: onboarding check, loop, budgets, non-negotiables, routing |
-| `ONBOARDING.md`, `REQUEST_LIFECYCLE.md`, `FEATURE_WORKFLOWS.md`, `CHECKS.md`, `ANTI_SLOP.md`, `UI_UX_WORKFLOW.md` | Operating documents |
+| `ONBOARDING.md`, `REQUEST_LIFECYCLE.md`, `FEATURE_WORKFLOWS.md`, `CHECKS.md`, `ANTI_SLOP.md`, `UI_UX_WORKFLOW.md`, `CLEAN_FRONTEND.md` | Operating documents |
 | `PLAYBOOK.md`, `QUALITY_GATES.md`, `PERFORMANCE.md`, `NETWORK_AND_JOBS.md`, `SERVICE_EXTRACTION_PLAYBOOK.md` | Reference rules |
 | `MULTI_AGENT_ORCHESTRATION.md`, `SENIOR_MONITOR.md`, `roles/*.md` | Council, certification rubric, six roles |
 | `templates/*` | structure, business, workflow, feature-review, plan/review templates, ui-brief, ui-review, ci-dotnet.yml, pre-commit.sh, commit-msg.sh |

@@ -1,6 +1,6 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill v2.6.0
+# kmg-agent-skill v2.7.0
 
 **Author / Developer / Owner:** Karim-(KaReem Elhlag)-Abdelhady
 **Contact Email:** kareemelhlag@gmail.com
@@ -21,6 +21,7 @@ defect class, not to generic best practice.
 | `FEATURE_WORKFLOWS.md` | create-feature and update-feature: plan (user-approved), implement, review, document. |
 | `CHECKS.md` | Exactly what `kmg.py verify` and `certify` check, and the honest gaps. |
 | `ANTI_SLOP.md` | What not to write (code, tests, UI, docs, messages), judged while writing and before build/tests: `kmg.py slop`, `request slop`. |
+| `CLEAN_FRONTEND.md` | Frontend code: state ownership, components, tooling and failures for any stack; React tools (TanStack Query, React Hook Form + Zod, search params, Context, Zustand) in its own section, with a product-screen example. |
 | `UI_UX_WORKFLOW.md` | Screens and components: brief before code, review on the running screen, screenshot evidence, UI slop table. |
 | `SENIOR_MONITOR.md` | Certification rubric (engine: `kmg.py certify`). |
 | `scripts/senior-monitor.ps1` | Mechanical pre-check (secret filenames and content, test inventory); never certifies by itself. |

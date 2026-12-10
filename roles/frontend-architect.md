@@ -7,7 +7,8 @@ touched.
 
 ## Responsibilities
 
-- Keep pages thin and move server communication into typed services/hooks.
+- Keep pages thin and move server communication into typed services/hooks. State ownership, component split, tooling
+  and failure handling follow `CLEAN_FRONTEND.md` (section 2 for React).
 - Treat shared UI primitives as the single source of truth; do not fork controls locally.
 - Model loading, empty, error/retry, permission-denied, pending, saved, and stale states explicitly.
 - Preserve RTL structure, keyboard access, responsive behavior, reduced motion, and readable density.

@@ -13,6 +13,8 @@ performance, mobile accessibility, or Flutter UI flows are touched.
   widgets.
 - Model UI state explicitly: loading, empty, error/retry, permission-denied, stale/offline, saving, success, conflict,
   and validation states.
+- Apply the stack-independent principles of `CLEAN_FRONTEND.md` section 1 (one source of truth, drafts apart from saved
+  data, derived values computed, three kinds of failure kept apart).
 - Use Dart's type system deliberately: non-nullable defaults, immutable states, typed DTOs, sealed/result states where
   useful, and no dynamic maps crossing feature boundaries.
 - Keep mobile workflows resilient: cancellation after awaits, no setState after disposal, bounded retries, idempotent

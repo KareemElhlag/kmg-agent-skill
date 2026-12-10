@@ -1,7 +1,7 @@
 ---
 name: kmg-agent-skill
 description: Evidence-driven engineering workflow for AI agents on real codebases. On first run in a project it asks onboarding questions and stores architecture/workflow/rules in .kmg/; every request then follows lifecycle R0-R10 with scripts that read the code (layers, rules, secrets, build/test) and a fresh-evidence certification before closing.
-version: 2.6.0
+version: 2.7.0
 author: Karim-(KaReem Elhlag)-Abdelhady
 license: Proprietary - all rights reserved. See README.md.
 ---
@@ -31,6 +31,7 @@ one-shot scripts, or tasks with no repository footprint. Read only the file the 
 | what the scripts verify | `CHECKS.md` |
 | anti-slop: what not to write, judged while writing and before build/tests | `ANTI_SLOP.md` |
 | a screen, component, style or UI copy is touched | `UI_UX_WORKFLOW.md` |
+| frontend code structure: state ownership, components, tooling, failure handling (React specifics in section 2) | `CLEAN_FRONTEND.md` |
 | architecture, EF, money, write-shape, evidence rules | `PLAYBOOK.md` (read the section you touch) |
 | severity, complexity, test, release gates | `QUALITY_GATES.md` |
 | latency/query/job budgets | `PERFORMANCE.md` |
@@ -126,7 +127,7 @@ earlier "measured outcomes" (token saving, defect counts) came from a source dep
 ## Layout
 ```
 kmg-agent-skill/
-  SKILL.md  ONBOARDING.md  REQUEST_LIFECYCLE.md  FEATURE_WORKFLOWS.md  CHECKS.md  ANTI_SLOP.md  UI_UX_WORKFLOW.md  PLAYBOOK.md  QUALITY_GATES.md  PERFORMANCE.md  NETWORK_AND_JOBS.md
+  SKILL.md  ONBOARDING.md  REQUEST_LIFECYCLE.md  FEATURE_WORKFLOWS.md  CHECKS.md  ANTI_SLOP.md  UI_UX_WORKFLOW.md  CLEAN_FRONTEND.md  PLAYBOOK.md  QUALITY_GATES.md  PERFORMANCE.md  NETWORK_AND_JOBS.md
   MULTI_AGENT_ORCHESTRATION.md  SENIOR_MONITOR.md  SERVICE_EXTRACTION_PLAYBOOK.md  README.md  SUMMARY.md  VERSION
   roles/            six review roles
   templates/        structure.md business.md workflow.md feature-review.md plan-create-feature.md plan-update-feature.md review-feature.md
