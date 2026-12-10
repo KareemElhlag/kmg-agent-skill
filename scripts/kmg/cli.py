@@ -5,7 +5,8 @@ from .util import find_root, kmg_dir
 
 HELP = f"""kmg {SKILL_VERSION}
   onboard [--questions | --answers file.json | --defaults | --force]   first run on a project: detect, ask, place, derive rules
-  verify  [--full]                                                       read the code: layers, rules, secrets, migrations (+build/test/format/vuln with --full)
+  verify  [--full] [--base <ref>]                                        anti-slop first, then layers, rules, secrets, migrations (+build/test/format/vuln with --full)
+  slop    [--base <ref>] [--all] [--commit-msg <file>]                   anti-slop only: lines added since base (default HEAD); fast, no toolchain
   request new "<text>" | advance <id> <R1..R9> [opts] | status [id] | list | reopen <id> --to R5
   certify [--request <id>]                                               Senior Monitor, bound to the current tree
   status                                                                 onboarding + latest request
@@ -27,6 +28,8 @@ def main(argv):
         from .onboard import command
     elif cmd == "verify":
         from .verify import command
+    elif cmd == "slop":
+        from .slop import command
     elif cmd == "request":
         from .requests import command
     elif cmd == "certify":

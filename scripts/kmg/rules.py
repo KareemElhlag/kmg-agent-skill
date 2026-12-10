@@ -44,6 +44,8 @@ SECRET_ALLOW = [r"DbContextFactory\.cs$", r"\.example$", r"docs/", r"Tests?/", r
 
 LIMITS = {"max_file_lines": 500, "warn_file_lines": 400}
 
+from .slop_rules import default_slop_config  # noqa: E402  (anti-slop rules live in their own module)
+
 
 def build_rules(profile_answers, det=None):
     strict = profile_answers.get("strictness", "strict") == "strict"
@@ -61,6 +63,7 @@ def build_rules(profile_answers, det=None):
         "toolchain": {"build": True, "test": True, "format": strict, "vulnerable_packages": strict},
         "warnings_are_errors": strict,
         "documentation": {"paths": _doc_paths(profile_answers), "changelog": (det or {}).get("changelog")},
+        "slop": default_slop_config(profile_answers),
         "workflows": {
             "create-feature": {"min_class": "FEATURE", "plan_template": "plan-create-feature.md", "requires_user_approval": True, "requires_new_doc": True},
             "update-feature": {"min_class": "PATCH", "plan_template": "plan-update-feature.md", "requires_user_approval": True, "requires_new_doc": False},

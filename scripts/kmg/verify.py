@@ -157,7 +157,7 @@ def toolchain(root, det, rules, full):
     return out, {"requested": True, "steps": ran}
 
 
-def run_verify(root, full=False, quiet=False, attest=None):
+def run_verify(root, full=False, quiet=False, attest=None, slop_base=None):
     ensure_kmg(root)
     rules_path = os.path.join(kmg_dir(root), "rules.json")
     rules = load_json(rules_path)
@@ -166,8 +166,18 @@ def run_verify(root, full=False, quiet=False, attest=None):
         rules = build_rules({})
         findings.append(F("onboarding", "blocked", ".kmg/rules.json", "project not onboarded: running with default rules (run `kmg.py onboard`)"))
     det = detect(root)
+    from .slop import scan as slop_scan
+    # Anti-slop runs first and without the toolchain: it judges what this change wrote (lines added since the
+    # request start, else since HEAD), so it holds even when tests are skipped for speed.
+    slop = slop_scan(root, base=slop_base)
+    findings += slop
     findings += check_layers(det, rules) + check_code_rules(root, rules) + check_secrets(root, rules) + check_migrations(det) + check_config(root, rules)
-    tcf, tcinfo = toolchain(root, det, rules, full)
+    static_errors = sum(1 for f in findings if f["severity"] == "error")
+    if full and static_errors:
+        # Fail fast: a static or slop error already fails the run; build and tests would only cost time.
+        tcf, tcinfo = [], {"requested": True, "steps": {k: "SKIPPED (static/slop errors first)" for k in ("build", "test")}}
+    else:
+        tcf, tcinfo = toolchain(root, det, rules, full)
     findings += tcf
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in ("error", "warn", "blocked")}
     status = "FAIL" if counts["error"] else ("BLOCKED" if counts["blocked"] else "PASS")
@@ -181,12 +191,14 @@ def run_verify(root, full=False, quiet=False, attest=None):
             f["severity"] = "attested"
         counts["blocked"] = 0
     result = {"at": now(), "skill_version": SKILL_VERSION, "full": full, "fingerprint": tree_fingerprint(root), "status": status,
+              "slop": {"base": slop_base or "HEAD", "errors": sum(1 for f in slop if f["severity"] == "error"), "warnings": sum(1 for f in slop if f["severity"] == "warn")},
               "counts": counts, "toolchain": tcinfo, "projects": len(det["projects"]), "findings": findings}
     save_json(os.path.join(kmg_dir(root), "temp", "verify-full.json" if full else "verify.json"), result)
     if full or True:
         save_json(os.path.join(kmg_dir(root), "temp", "verify-last.json"), result)
     if not quiet:
         print(f"KMG VERIFY {status}  errors={counts['error']} warnings={counts['warn']} blocked={counts['blocked']}  full={full}  tree={result['fingerprint']}")
+        print(f"  anti-slop (lines added since {result['slop']['base']}): errors={result['slop']['errors']} warnings={result['slop']['warnings']}")
         if tcinfo.get("steps"):
             print("  toolchain: " + ", ".join(f"{k}={v}" for k, v in tcinfo["steps"].items()))
         elif not full:
@@ -204,5 +216,6 @@ def run_verify(root, full=False, quiet=False, attest=None):
 
 def command(root, args):
     attest = args[args.index("--attest") + 1] if "--attest" in args and args.index("--attest") + 1 < len(args) else None
-    r = run_verify(root, full="--full" in args, attest=attest)
+    base = args[args.index("--base") + 1] if "--base" in args and args.index("--base") + 1 < len(args) else None
+    r = run_verify(root, full="--full" in args, attest=attest, slop_base=base)
     return {"PASS": 0, "ATTESTED": 0, "FAIL": 1, "BLOCKED": 3}[r["status"]]
