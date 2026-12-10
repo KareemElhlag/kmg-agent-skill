@@ -13,6 +13,9 @@ touched.
 - Preserve RTL structure, keyboard access, responsive behavior, reduced motion, and readable density.
 - Validate API payloads at the boundary and never rely on client-only authorization or business rules.
 
+- Write without slop (`ANTI_SLOP.md`): values from tokens, no `any` at boundaries, no `console.log`, no inline styles,
+  no swallowed promise rejections, no placeholder copy; run `kmg.py request slop <id>` after each slice, before building.
+
 ## Security and reliability checks
 
 - Do not render untrusted HTML or URLs without an explicit safe policy.

@@ -1,6 +1,6 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill v2.5.0
+# kmg-agent-skill v2.6.0
 
 **Author / Developer / Owner:** Karim-(KaReem Elhlag)-Abdelhady
 **Contact Email:** kareemelhlag@gmail.com
@@ -16,16 +16,19 @@ defect class, not to generic best practice.
 
 | File | Purpose |
 |---|---|
-| `ONBOARDING.md` | First run on a project: detect, ask 11 questions in 3 rounds, place `.kmg/` files, derive rules. |
+| `ONBOARDING.md` | First run on a project: detect, ask 15 questions in 4 rounds, place `.kmg/` files, derive rules. |
 | `REQUEST_LIFECYCLE.md` | Request stages R0 to R10, their gates, evidence, and the laws that bind them. |
 | `FEATURE_WORKFLOWS.md` | create-feature and update-feature: plan (user-approved), implement, review, document. |
 | `CHECKS.md` | Exactly what `kmg.py verify` and `certify` check, and the honest gaps. |
+| `ANTI_SLOP.md` | What not to write (code, tests, UI, docs, messages), judged while writing and before build/tests: `kmg.py slop`, `request slop`. |
+| `UI_UX_WORKFLOW.md` | Screens and components: brief before code, review on the running screen, screenshot evidence, UI slop table. |
 | `SENIOR_MONITOR.md` | Certification rubric (engine: `kmg.py certify`). |
 | `scripts/senior-monitor.ps1` | Mechanical pre-check (secret filenames and content, test inventory); never certifies by itself. |
 | `scripts/certify.ps1` | Wrapper for `kmg.py certify`. |
 | `SERVICE_EXTRACTION_PLAYBOOK.md` | Procedure for extracting a service from a monolith. |
-| `scripts/kmg.py` (+ `kmg/`) | The engine: `onboard`, `verify [--full]`, `request`, `certify`, `status`. Python 3 stdlib only. `scripts/kmg.ps1` is the Windows shim. |
-| `templates/ci-dotnet.yml`, `templates/pre-commit.sh` | CI workflow and git hook that run the same gate. |
+| `scripts/kmg.py` (+ `kmg/`) | The engine: `onboard`, `slop`, `verify [--full]`, `request`, `certify`, `status`. Python 3 stdlib only. `scripts/kmg.ps1` is the Windows shim. |
+| `templates/ci-dotnet.yml`, `templates/pre-commit.sh`, `templates/commit-msg.sh` | CI workflow and git hooks that run the same gate (the commit-msg hook judges the message). |
+| `templates/ui-brief.md`, `templates/ui-review.md` | UI brief (R4) and UI review on the running screen (R7). |
 | `SKILL.md` | The skill entry point: when to load it, token budgeting rules, temp isolation policy, the ten non-negotiables. |
 | `PLAYBOOK.md` | The full engineering playbook: task protocol, environment sync, clean architecture (DDD/CQRS/MediatR/EF Core), the Paid-Pack Triple, write-shape guard, evidence & live readback. |
 | `QUALITY_GATES.md` | Feature/review gates, complexity limits, maintainability rules, and accept/reject vocabulary. |

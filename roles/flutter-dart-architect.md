@@ -19,6 +19,10 @@ performance, mobile accessibility, or Flutter UI flows are touched.
   commands, safe duplicate-submission handling, and visible sync state.
 - Preserve responsive behavior, RTL, accessibility, text scaling, and performance on representative phone/tablet widths.
 
+- Write without slop (`ANTI_SLOP.md`): colors and text styles from the theme, no `Color(0x...)` in widgets, no `print(`,
+  no swallowed exceptions, no placeholder strings; follow `UI_UX_WORKFLOW.md` for any screen; run `kmg.py request slop <id>`
+  after each slice, before `flutter analyze` or tests.
+
 ## Security and reliability checks
 
 - Tokens, secrets, connection strings, and sensitive ERP data never enter logs, screenshots, crash reports, analytics,

@@ -1,2 +1,2 @@
 # Created By: Karim-(KaReem Elhlag)-Abdelhady
-SKILL_VERSION = "2.5.0"
+SKILL_VERSION = "2.6.0"
