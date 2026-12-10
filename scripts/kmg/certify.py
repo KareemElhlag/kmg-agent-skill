@@ -6,6 +6,28 @@ from .util import kmg_dir, load_json, save_json, now, tree_fingerprint, changed_
 STRAY = [r"^gate.*\.txt$", r"^probe.*\.txt$", r"^scratch.*\.txt$", r"^output.*\.txt$", r"^curl-dump", r"-dump\.json$", r"^tmp-"]
 
 
+IMAGES = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def ui_evidence(root, st, rules):
+    """Screenshots of the changed UI in .kmg/temp/ui/<request>/, taken after implementation started (R5)."""
+    from .slop import config
+    policy = str(config(root).get("ui_evidence", "Required (UNVERIFIED if no tool)"))
+    if policy.lower().startswith("optional"):
+        return "ui-evidence", "PASS", "policy: optional"
+    d = os.path.join(kmg_dir(root), "temp", "ui", st["id"])
+    started = next((h["at"] for h in st.get("history", []) if h["stage"] == "R5"), None)
+    shots = []
+    if os.path.isdir(d):
+        import datetime
+        t0 = datetime.datetime.strptime(started, "%Y-%m-%d %H:%M:%S").timestamp() if started else 0
+        shots = [f for f in os.listdir(d) if f.lower().endswith(IMAGES) and os.path.getmtime(os.path.join(d, f)) >= t0]
+    if shots:
+        return "ui-evidence", "PASS", f"{len(shots)} screenshot(s) after R5 in .kmg/temp/ui/{st['id']}/"
+    state = "FAIL" if policy.lower().startswith("required strictly") else "RESIDUE"
+    return "ui-evidence", state, f"UI changed but no screenshot after R5 in .kmg/temp/ui/{st['id']}/: UNVERIFIED visually"
+
+
 def run_certify(root, rid=None, quiet=False, skip_tests=False):
     checks = []
 
@@ -58,6 +80,14 @@ def run_certify(root, rid=None, quiet=False, skip_tests=False):
             add("protected-paths", "PASS" if approved else "FAIL", f"{touched[:5]} approved={approved}")
         if st.get("kind") in ("create-feature", "update-feature"):
             add("plan-approval", "PASS" if any(a["type"] == "plan" for a in st["approvals"]) else "FAIL", "user approved the plan" if any(a["type"] == "plan" for a in st["approvals"]) else "no recorded user approval of the plan")
+        slop_ev = (ev or {}).get("slop") or {}
+        if ev and slop_ev.get("base") in (None, "HEAD") and st.get("start_head"):
+            add("anti-slop", "FAIL", "verify evidence judged only uncommitted lines (base HEAD): re-run R8 so the whole request is judged")
+        elif ev:
+            add("anti-slop", "FAIL" if slop_ev.get("errors") else ("RESIDUE" if slop_ev.get("warnings") else "PASS"),
+                f"lines added since {str(slop_ev.get('base'))[:10]}: errors={slop_ev.get('errors', '?')} warnings={slop_ev.get('warnings', '?')}")
+        if st.get("ui"):
+            add(*ui_evidence(root, st, rules))
         if st["class"] in ("FEATURE", "MAJOR"):
             add("security-review", "PASS" if st.get("security") else "FAIL", "recorded" if st.get("security") else "missing for FEATURE/MAJOR")
             add("baseline", "PASS" if st.get("baseline") else "FAIL", "recorded" if st.get("baseline") else "no baseline: delta cannot be shown")

@@ -23,5 +23,8 @@
 ## Tests
 <!-- What was added/changed, what the run showed, what is still untested and why. -->
 
+## Anti-slop review
+<!-- ANTI_SLOP.md section 4 on the diff: unneeded abstraction, narrating comments, generic names, swallowed errors, copy-paste, tests that cannot fail, filler in docs and messages. What was found and removed. -->
+
 ## Findings and decisions
 <!-- Each finding as defect / gap / decision, and how it was handled (fixed, accepted with owner, deferred). -->

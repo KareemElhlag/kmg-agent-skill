@@ -50,6 +50,15 @@ def questions(det):
          "default": "Auth, money, personal data"},
         {"round": 3, "id": "strictness", "header": "Strictness", "question": "How strict should the gates be?", "multi": False,
          "options": [("Strict (fail-closed)", "Warnings count as errors, vulnerable packages block"), ("Balanced", "Warnings tracked as residue")], "default": "Strict (fail-closed)"},
+        {"round": 4, "id": "ui_stack", "header": "UI stack", "question": "Which user interfaces does this repository build? (UI_UX_WORKFLOW.md)", "multi": True,
+         "options": [("React / web", "TSX/JSX, CSS, browser"), ("Flutter / mobile", "Dart widgets"), ("Server-rendered (Razor/HTML)", "Views in the backend"), ("None", "API only: UI rules stay off")],
+         "default": ["None"] if det["stacks"] == ["dotnet"] else ["React / web"]},
+        {"round": 4, "id": "design_tokens", "header": "Tokens", "question": "Where do colors, spacing and type come from? Raw values outside it are flagged.", "multi": False,
+         "options": [("Detect token/theme files", "tokens.*, theme.*, colors.*, tailwind.config"), ("Design system package", "Imported library is the source"),
+                     ("None yet", "Create tokens before the first screen"), ("Other", "Describe in the notes")], "default": "Detect token/theme files"},
+        {"round": 4, "id": "ui_evidence", "header": "UI evidence", "question": "Screenshots for a changed screen before a request closes?", "multi": False,
+         "options": [("Required (UNVERIFIED if no tool)", "Missing screenshots = residue named UNVERIFIED"), ("Required strictly", "Missing screenshots fail certification"),
+                     ("Optional", "Recommended only")], "default": "Required (UNVERIFIED if no tool)"},
     ]
     for item in q:
         item["options"] = [{"label": a, "description": b} for a, b in item["options"]]
@@ -103,7 +112,9 @@ def render_workflow(det, a):
         f"- Test gate: {a.get('test_gate')} · Strictness: {a.get('strictness')}",
         f"- Security review required for: {a.get('security_review')}",
         f"- Report language: {a.get('language')} (closing report: تم إنجازه / تم تحسينه / المتبقي)",
-        f"- Protected areas (ask before editing): {', '.join(a.get('protected_paths_labels', [])) or 'none'}", "",
+        f"- Protected areas (ask before editing): {', '.join(a.get('protected_paths_labels', [])) or 'none'}",
+        f"- UI: {', '.join(a.get('ui_stack') or []) if isinstance(a.get('ui_stack'), list) else a.get('ui_stack', 'not asked')} · tokens: {a.get('design_tokens', '-')} · screenshots: {a.get('ui_evidence', '-')}",
+        "- Anti-slop (ANTI_SLOP.md) is judged while writing and before build/tests: `kmg.py request slop <id>` after each slice; it also runs when tests are skipped.", "",
         "## Request lifecycle", "",
         "Every request follows `kmg.py request` stages R0 → R9 (see REQUEST_LIFECYCLE.md in the skill).",
         "A request cannot close without a fresh green `kmg.py verify` on the current tree.", "",

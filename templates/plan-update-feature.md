@@ -23,6 +23,9 @@
 ## Time and dependencies
 <!-- Time-dependent logic uses IClock only. Changes to external calls, timeouts, retries. -->
 
+## Anti-slop design
+<!-- ANTI_SLOP.md section 2, decided BEFORE writing: the smallest delta, existing building blocks reused (backticked), what is deleted rather than kept "just in case", names in domain words. -->
+
 ## Documentation to update
 <!-- Backticked paths of existing docs to edit, plus the build log entry; note what in each doc becomes wrong. -->
 

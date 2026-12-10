@@ -29,6 +29,9 @@
 ## Time and dependencies
 <!-- Every time-dependent step uses IClock (never DateTime/TimeProvider directly). External services, timeouts, retries. -->
 
+## Anti-slop design
+<!-- ANTI_SLOP.md section 2, decided BEFORE writing: existing building blocks reused (backticked), names for the new types (domain words, no Helper/Manager), abstractions NOT added and why, what stays out (speculative options, dead code). -->
+
 ## Documentation plan
 <!-- Backticked paths of the docs that will be created/updated, e.g. `docs/build/10-feature.md`, plus the build log entry. -->
 
