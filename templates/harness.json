@@ -1,0 +1,6 @@
+{
+  "_comment": "smoke: commands that must pass on the RUNNING system before any feature may become passing. Each has a name, a windows and/or posix command, and a timeout in seconds. init: how the environment is brought up at the start of a session.",
+  "allow_pass_without_smoke": false,
+  "init": { "windows": "powershell -NoProfile -File .kmg/harness/init.ps1", "posix": "bash .kmg/harness/init.sh" },
+  "smoke": []
+}

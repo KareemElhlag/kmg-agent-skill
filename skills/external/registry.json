@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "shadcn",
+      "when": "a UI request needs a shadcn/ui component or the project has a components.json",
+      "source": "https://ui.shadcn.com (npx shadcn@latest, MCP: npx shadcn@latest mcp)",
+      "enabled": true,
+      "version": "latest-2026-12-11",
+      "hash": "2622b5a3858be250",
+      "registered": "2026-12-11 17:54:37"
+    }
+  ]
+}

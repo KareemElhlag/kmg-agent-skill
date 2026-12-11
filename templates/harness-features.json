@@ -1,0 +1,13 @@
+[
+  {
+    "title": "A signed-in staff member can open the stores list and see real stores",
+    "area": "admin",
+    "priority": 1,
+    "steps": [
+      "Start the system with the init script and the smoke checks pass",
+      "Open the app in a browser, sign in with a disposable account, and land on the stores page",
+      "The list shows rows that came from the real API, not a mock",
+      "Reload the page: the same filters and page are still there"
+    ]
+  }
+]

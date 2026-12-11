@@ -8,6 +8,8 @@ HELP = f"""kmg {SKILL_VERSION}
   verify  [--full] [--base <ref>]                                        anti-slop first, then layers, rules, secrets, migrations (+build/test/format/vuln with --full)
   slop    [--base <ref>] [--all] [--commit-msg <file>]                   anti-slop only: lines added since base (default HEAD); fast, no toolchain
   request new "<text>" | advance <id> <R1..R9> [opts] | status [id] | list | reopen <id> --to R5
+  harness init|add|approve|amend|status|next [--start]|smoke|pass|fail|block|handoff|check   feature list, evidence, handoff (HARNESS.md)
+  skills list|show <name>|add <name> ...|check                           external skills in skills/external/ (EXTERNAL_SKILLS.md)
   certify [--request <id>]                                               Senior Monitor, bound to the current tree
   status                                                                 onboarding + latest request
   --root <path> overrides repository root detection."""
@@ -32,6 +34,10 @@ def main(argv):
         from .slop import command
     elif cmd == "request":
         from .requests import command
+    elif cmd == "harness":
+        from .harness import command
+    elif cmd == "skills":
+        from .skills import command
     elif cmd == "certify":
         from .certify import command
     elif cmd == "status":

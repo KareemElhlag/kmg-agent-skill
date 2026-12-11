@@ -1,7 +1,7 @@
 ---
 name: kmg-agent-skill
 description: Evidence-driven engineering workflow for AI agents on real codebases. On first run in a project it asks onboarding questions and stores architecture/workflow/rules in .kmg/; every request then follows lifecycle R0-R10 with scripts that read the code (layers, rules, secrets, build/test) and a fresh-evidence certification before closing.
-version: 2.7.0
+version: 2.8.0
 author: Karim-(KaReem Elhlag)-Abdelhady
 license: Proprietary - all rights reserved. See README.md.
 ---
@@ -39,6 +39,8 @@ one-shot scripts, or tasks with no repository footprint. Read only the file the 
 | parallel agents | `MULTI_AGENT_ORCHESTRATION.md` |
 | final certification rubric | `SENIOR_MONITOR.md` |
 | extracting a service from a monolith | `SERVICE_EXTRACTION_PLAYBOOK.md` |
+| a project too big for one request: feature list, evidence, handoff between sessions | `HARNESS.md` |
+| a third-party skill (shadcn, ...) is needed | `EXTERNAL_SKILLS.md`, `skills/external/` |
 | record templates, CI, pre-commit | `templates/` |
 
 ## The loop (every request)

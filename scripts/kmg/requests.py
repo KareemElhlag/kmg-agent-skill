@@ -118,7 +118,7 @@ def backticked_paths(text):
 # ---------- commands
 def cmd_new(root, args):
     kind = opt(args, "--kind", "fix")
-    skip = {opt(args, "--kind")} if "--kind" in args else set()
+    skip = {opt(args, f) for f in ("--kind", "--feature") if f in args}
     text = " ".join(a for a in args if not a.startswith("--") and a not in skip).strip()
     if not text:
         print('usage: request new "<verbatim request>" [--kind create-feature|update-feature|fix|chore]', file=sys.stderr)
@@ -133,6 +133,8 @@ def cmd_new(root, args):
     os.makedirs(d, exist_ok=True)
     st = {"id": rid, "kind": kind, "stage": "R0", "created": now(), "text": text, "class": None, "scope": [], "layers": [], "baseline": None,
           "plan": None, "verify": None, "approvals": [], "residue": [], "history": [{"stage": "R0", "at": now()}]}
+    if opt(args, "--feature"):
+        st["feature"] = opt(args, "--feature")
     write(os.path.join(d, "record.md"), f"# Request {rid}  ({kind})\n\n## R0 Intake (verbatim)\n> {text}\n")
     if kind in FEATURE_KINDS:
         tpl = "plan-create-feature.md" if kind == "create-feature" else "plan-update-feature.md"
@@ -201,6 +203,9 @@ def gate(root, st, d, target, args):
                 if bad_ui:
                     return False, f"ui-brief.md incomplete (UI in scope; UI_UX_WORKFLOW.md): {bad_ui}"
             ap = opt(args, "--approved")
+            if not ap:
+                from .harness import approval_for
+                ap = approval_for(root, st)
             if not ap or len(ap.strip()) < 3:
                 return False, "show plan.md to the user; record their approval in their words: --approved \"<user approval>\" (never your own)"
             st["approvals"].append({"type": "plan", "by": "user", "words": ap, "at": now()})
