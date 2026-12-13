@@ -25,6 +25,8 @@ performance, mobile accessibility, or Flutter UI flows are touched.
   no swallowed exceptions, no placeholder strings; follow `UI_UX_WORKFLOW.md` for any screen; run `kmg.py request slop <id>`
   after each slice, before `flutter analyze` or tests.
 
+Flutter specifics (localization, directional layout, secure storage, build configuration, checks): `STACK_RULES.md` section 5.
+
 ## Security and reliability checks
 
 - Tokens, secrets, connection strings, and sensitive ERP data never enter logs, screenshots, crash reports, analytics,

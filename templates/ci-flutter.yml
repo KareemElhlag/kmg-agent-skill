@@ -1,0 +1,27 @@
+# Created By: Karim-(KaReem Elhlag)-Abdelhady
+# Copy to .github/workflows/mobile.yml. Replace apps/mobile with the app folder.
+name: mobile
+on:
+  push:
+    paths: ["apps/mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["apps/mobile/**", ".github/workflows/mobile.yml"]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: KMG static gate (anti-slop, rules, secrets)
+        working-directory: .
+        run: python3 docs/kmg-agent-skill/scripts/kmg.py verify
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test

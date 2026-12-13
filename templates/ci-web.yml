@@ -1,0 +1,40 @@
+# Created By: Karim-(KaReem Elhlag)-Abdelhady
+# Copy to .github/workflows/web-<app>.yml, once per web app (Next.js public site or React + Vite dashboard).
+# Replace apps/web with the app folder. Assumes package.json scripts "lint" and "build"; "test" is optional.
+name: web
+on:
+  push:
+    paths: ["apps/web/**", ".github/workflows/web-*.yml"]
+  pull_request:
+    paths: ["apps/web/**", ".github/workflows/web-*.yml"]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: KMG static gate (anti-slop, rules, secrets)
+        working-directory: .
+        run: python3 docs/kmg-agent-skill/scripts/kmg.py verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Type check (Vite and Next.js builds do not replace it)
+        run: npx tsc --noEmit
+      - run: npm run test --if-present
+      - run: npm run build
+      - name: Playwright against the production build (retries 0 in playwright.config)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report

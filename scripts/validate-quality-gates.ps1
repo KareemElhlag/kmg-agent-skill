@@ -4,8 +4,8 @@
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 $required = @('SKILL.md','PLAYBOOK.md','QUALITY_GATES.md','PERFORMANCE.md','NETWORK_AND_JOBS.md','README.md','SUMMARY.md',
-  'SENIOR_MONITOR.md','MULTI_AGENT_ORCHESTRATION.md','REQUEST_LIFECYCLE.md','FEATURE_WORKFLOWS.md','ONBOARDING.md','VERSION',
-  'templates/structure.md','templates/business.md','templates/workflow.md','templates/feature-review.md','templates/plan-create-feature.md','templates/plan-update-feature.md','templates/review-feature.md','templates/ui-brief.md','templates/ui-review.md','ANTI_SLOP.md','UI_UX_WORKFLOW.md','CLEAN_FRONTEND.md','scripts/kmg.py','scripts/kmg/slop.py','scripts/kmg/slop_rules.py')
+  'SENIOR_MONITOR.md','MULTI_AGENT_ORCHESTRATION.md','REQUEST_LIFECYCLE.md','FEATURE_WORKFLOWS.md','ONBOARDING.md','TEAM_WORKFLOW.md','STACK_RULES.md','VERSION',
+  'templates/structure.md','templates/business.md','templates/workflow.md','templates/feature-review.md','templates/plan-create-feature.md','templates/plan-update-feature.md','templates/review-feature.md','templates/ui-brief.md','templates/ui-review.md','templates/team.md','ANTI_SLOP.md','UI_UX_WORKFLOW.md','CLEAN_FRONTEND.md','scripts/kmg.py','scripts/kmg/slop.py','scripts/kmg/slop_rules.py')
 $missing = @($required | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
 if ($missing.Count -gt 0) { Write-Error ('Missing required files: ' + ($missing -join ', ')); exit 1 }
 

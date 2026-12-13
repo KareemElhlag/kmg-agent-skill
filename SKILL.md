@@ -1,7 +1,7 @@
 ---
 name: kmg-agent-skill
-description: Evidence-driven engineering workflow for AI agents on real codebases. On first run in a project it asks onboarding questions and stores architecture/workflow/rules in .kmg/; every request then follows lifecycle R0-R10 with scripts that read the code (layers, rules, secrets, build/test) and a fresh-evidence certification before closing.
-version: 2.7.0
+description: Evidence-driven engineering workflow for AI agents on real codebases. On first run in a project it asks onboarding questions and stores architecture/workflow/rules in .kmg/; every request then follows lifecycle R0-R10 with scripts that read the code (layers, rules, secrets, build/test) and a fresh-evidence certification before closing. Team mode assigns each stage to a role and gives each role a minimal reading set.
+version: 2.8.0
 author: Karim-(KaReem Elhlag)-Abdelhady
 license: Proprietary - all rights reserved. See README.md.
 ---
@@ -19,6 +19,10 @@ Invoke: mention `kmg-agent-skill`. Engine: `python <skill>/scripts/kmg.py` (Pyth
 No `.kmg/profile.json` in the repository root: **stop and onboard** (`ONBOARDING.md`). Ask the questions with `AskUserQuestion`,
 save the answers, run `kmg.py onboard --answers`. Afterwards read `.kmg/workflow.md` and `.kmg/architecture.md` once per session.
 
+## Team mode
+If `.kmg/team.md` exists, you work as one role from it (`pm`, `backend`, `frontend`, `qa`, `devops`). Read `TEAM_WORKFLOW.md`
+section 2 for the stages you own and section 3 for your reading set; open other files only when a stage needs them.
+
 ## When to load the rest
 Load this skill for repository-changing work where a claim must survive audit. Do not load it for isolated content edits,
 one-shot scripts, or tasks with no repository footprint. Read only the file the task needs:
@@ -26,6 +30,8 @@ one-shot scripts, or tasks with no repository footprint. Read only the file the 
 | Need | File |
 |---|---|
 | first run on a project | `ONBOARDING.md` |
+| working in a team: who owns each stage, what your role reads | `TEAM_WORKFLOW.md` (your role's section) |
+| stack choice and stack specifics: .NET + PostgreSQL, React + Vite, Next.js, Flutter, xUnit, Playwright, CI, Docker | `STACK_RULES.md` (your stack's section) |
 | doing a request (any change) | `REQUEST_LIFECYCLE.md` |
 | creating or updating a feature (plan, approval, review, documentation) | `FEATURE_WORKFLOWS.md` |
 | what the scripts verify | `CHECKS.md` |
@@ -66,10 +72,11 @@ highest-value improvement.
 
 ## Role routing
 One primary role per task, chosen by the files and runtime actually touched: `roles/general-software-architect.md` (tie-breaker, cross-cutting),
-`dotnet-architect.md`, `frontend-architect.md`, `flutter-dart-architect.md`, `security-pentest-architect.md`, `ux-quality-architect.md`.
+`dotnet-architect.md`, `frontend-architect.md` (React, Vite, Next.js), `flutter-dart-architect.md`, `security-pentest-architect.md`, `ux-quality-architect.md`.
 Any UI in scope adds `ux-quality-architect.md` and `UI_UX_WORKFLOW.md` (brief at R4, review on the running screen at R7, screenshots at R9).
 If other specialist skills are installed (UI/UX, Flutter, security, performance), load them alongside; KMG stays the lifecycle and evidence authority.
 Never apply a role's framework preference against the repository's existing architecture without recording the trade-off.
+In team mode the role slot in `.kmg/team.md` decides the primary role file (`TEAM_WORKFLOW.md` section 1).
 
 ## Multi-agent council
 For large tasks with independent slices (implement, review, security, UX, certify) follow `MULTI_AGENT_ORCHESTRATION.md`: disjoint write sets,
@@ -94,31 +101,11 @@ each agent returns `DONE | FINDINGS_ONLY | REWORK_REQUIRED | BLOCKED`, nobody ce
 The false green · the stale runtime · the invented value · the corrupted write · the free renewal · the double bill · the stale record ·
 **the stale verification** (evidence from a tree that has since changed) · **the plausible slop** (generic code, copy and
 screens that pass a glance and cost every later reader).
-- **The masked build failure** — `docker compose build ... | tail -N; echo "$?"` (or any pipe) reports the
-  *pipe's* exit code, not the build's; a real compile failure under a truncating pipe has reconciled as success
-  more than once in this project's own history. Always capture the build command's own exit code directly
-  (`cmd; ec=$?` or PowerShell's `$LASTEXITCODE`/`$?` read immediately after, before any other command runs), and
-  only then optionally view a tail of the saved log.
-- **The no-network `--no-cache` trap** — `docker compose build --no-cache` forces a full rebuild, which requires
-  re-pulling base images and packages; on a disconnected or restricted network it can fail outright, or (worse)
-  silently fall back to whatever cached layers Docker still has despite `--no-cache`, depending on daemon
-  behavior and registry mirror config. Before relying on `--no-cache` as "proof of a fresh build," confirm
-  network reachability to the registries the Dockerfile actually pulls from, and verify freshness directly
-  against the artifact (file timestamp *inside* the running container, e.g. `docker exec <container> stat
-  <dll-or-bundle>`), never against the build log's own claim of success alone.
+The masked build failure (a pipe hides the build's exit code) and the no-network `--no-cache` trap: rules in
+`PLAYBOOK.md` §2, rules 7 and 8.
 
-## Skill visibility in git worktrees `.claude/skills` visibility inside a git worktree
-
-A background agent running inside an isolated `git worktree` (e.g. via the `Agent` tool's
-`isolation: "worktree"`) shares the repository's git history but gets its own working-tree checkout. If
-`.claude/skills/` (this skill, and any sibling skill) is itself git-tracked, the worktree checkout *does* contain
-it at the same relative path, and the skill loads normally. If it is instead untracked (local-only, `.gitignore`d,
-or living outside the repo's tracked tree — e.g. synced only to the main checkout by an external tool), a
-worktree agent will not see it at all, and silently falls back to no skill guidance rather than erroring loudly.
-**Before delegating work into an isolated worktree, confirm `git ls-files .claude/skills` returns the expected
-files from the repository root** — a worktree inherits only what git tracks, never what merely exists on disk in
-the main checkout. If a needed skill file is untracked, either track it (if it contains no secrets/local paths)
-or pass its essential content inline in the agent's prompt instead of assuming the worktree can load it.
+## Worktrees
+Before delegating work into an isolated git worktree, confirm the skill files are git-tracked: `MULTI_AGENT_ORCHESTRATION.md`, *Skill visibility in git worktrees*.
 
 ## Known gaps (stated, not hidden)
 Runtime-staleness check needs Docker and `project.config.json`; coverage, mutation testing, load tests and DAST are not enforced by a script;
@@ -127,11 +114,11 @@ earlier "measured outcomes" (token saving, defect counts) came from a source dep
 ## Layout
 ```
 kmg-agent-skill/
-  SKILL.md  ONBOARDING.md  REQUEST_LIFECYCLE.md  FEATURE_WORKFLOWS.md  CHECKS.md  ANTI_SLOP.md  UI_UX_WORKFLOW.md  CLEAN_FRONTEND.md  PLAYBOOK.md  QUALITY_GATES.md  PERFORMANCE.md  NETWORK_AND_JOBS.md
+  SKILL.md  ONBOARDING.md  TEAM_WORKFLOW.md  STACK_RULES.md  REQUEST_LIFECYCLE.md  FEATURE_WORKFLOWS.md  CHECKS.md  ANTI_SLOP.md  UI_UX_WORKFLOW.md  CLEAN_FRONTEND.md  PLAYBOOK.md  QUALITY_GATES.md  PERFORMANCE.md  NETWORK_AND_JOBS.md
   MULTI_AGENT_ORCHESTRATION.md  SENIOR_MONITOR.md  SERVICE_EXTRACTION_PLAYBOOK.md  README.md  SUMMARY.md  VERSION
   roles/            six review roles
   templates/        structure.md business.md workflow.md feature-review.md plan-create-feature.md plan-update-feature.md review-feature.md
-                    ui-brief.md ui-review.md ci-dotnet.yml pre-commit.sh commit-msg.sh
+                    ui-brief.md ui-review.md team.md ci-dotnet.yml ci-web.yml ci-flutter.yml pre-commit.sh commit-msg.sh
   scripts/          kmg.py (+ kmg/ package: slop.py, slop_rules.py)  kmg.ps1  check-env.ps1  smart-search.ps1  read-blueprints.ps1  init-temp.*  run-task-pipeline.ps1
                     senior-monitor.ps1 (mechanical pre-check)  certify.ps1  validate-quality-gates.ps1
   project.config.example  field-lessons.example  agents/openai.yaml

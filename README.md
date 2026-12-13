@@ -1,6 +1,6 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill v2.7.0
+# kmg-agent-skill v2.8.0
 
 **Author / Developer / Owner:** Karim-(KaReem Elhlag)-Abdelhady
 **Contact Email:** kareemelhlag@gmail.com
@@ -17,6 +17,8 @@ defect class, not to generic best practice.
 | File | Purpose |
 |---|---|
 | `ONBOARDING.md` | First run on a project: detect, ask 15 questions in 4 rounds, place `.kmg/` files, derive rules. |
+| `TEAM_WORKFLOW.md` | Team mode: role slots (owner, pm, backend, frontend, qa, devops), who owns each stage R0 to R10, hand-offs, and the reading set of each role. |
+| `STACK_RULES.md` | Which tool for which surface (Next.js for public SEO pages, React + Vite for dashboards, Flutter, .NET 8 + PostgreSQL) and the specifics of each, plus xUnit, Playwright, CI and Docker. |
 | `REQUEST_LIFECYCLE.md` | Request stages R0 to R10, their gates, evidence, and the laws that bind them. |
 | `FEATURE_WORKFLOWS.md` | create-feature and update-feature: plan (user-approved), implement, review, document. |
 | `CHECKS.md` | Exactly what `kmg.py verify` and `certify` check, and the honest gaps. |
@@ -28,7 +30,8 @@ defect class, not to generic best practice.
 | `scripts/certify.ps1` | Wrapper for `kmg.py certify`. |
 | `SERVICE_EXTRACTION_PLAYBOOK.md` | Procedure for extracting a service from a monolith. |
 | `scripts/kmg.py` (+ `kmg/`) | The engine: `onboard`, `slop`, `verify [--full]`, `request`, `certify`, `status`. Python 3 stdlib only. `scripts/kmg.ps1` is the Windows shim. |
-| `templates/ci-dotnet.yml`, `templates/pre-commit.sh`, `templates/commit-msg.sh` | CI workflow and git hooks that run the same gate (the commit-msg hook judges the message). |
+| `templates/ci-dotnet.yml`, `templates/ci-web.yml`, `templates/ci-flutter.yml`, `templates/pre-commit.sh`, `templates/commit-msg.sh` | CI workflows (API, web app, mobile app) and git hooks that run the same gate (the commit-msg hook judges the message). |
+| `templates/team.md` | The project's team and stack profile, copied to `.kmg/team.md` to turn on team mode. |
 | `templates/ui-brief.md`, `templates/ui-review.md` | UI brief (R4) and UI review on the running screen (R7). |
 | `SKILL.md` | The skill entry point: when to load it, token budgeting rules, temp isolation policy, the ten non-negotiables. |
 | `PLAYBOOK.md` | The full engineering playbook: task protocol, environment sync, clean architecture (DDD/CQRS/MediatR/EF Core), the Paid-Pack Triple, write-shape guard, evidence & live readback. |

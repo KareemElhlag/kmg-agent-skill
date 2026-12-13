@@ -12,6 +12,8 @@ Use this role when C#, .NET, ASP.NET Core, EF Core, MediatR, hosted workers, or 
 - Keep controllers thin; keep SQL and provider concerns out of Domain/Application.
 - Verify EF migrations, tenant predicates, query bounds, transaction scope, concurrency, and idempotency.
 
+PostgreSQL, migrations and xUnit specifics: `STACK_RULES.md` sections 2 and 6.
+
 ## Security and reliability checks
 
 - Authentication and authorization are enforced server-side and fail closed.

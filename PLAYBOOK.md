@@ -88,6 +88,18 @@ new sources; nothing recompiled them. The endpoint faithfully served yesterday's
    (§6.2). The before/after readback pair is the delta that proves the runtime caught up.
 6. **The frontend container counts too.** A static or built web container predating a payload change is the same
    defect on the client half.
+7. **The masked build failure.** `docker compose build ... | tail -N; echo "$?"` (or any pipe) reports the
+   *pipe's* exit code, not the build's; a real compile failure under a truncating pipe has reconciled as success
+   more than once in this project's own history. Always capture the build command's own exit code directly
+   (`cmd; ec=$?` or PowerShell's `$LASTEXITCODE`/`$?` read immediately after, before any other command runs), and
+   only then optionally view a tail of the saved log.
+8. **The no-network `--no-cache` trap.** `docker compose build --no-cache` forces a full rebuild, which requires
+   re-pulling base images and packages; on a disconnected or restricted network it can fail outright, or (worse)
+   silently fall back to whatever cached layers Docker still has despite `--no-cache`, depending on daemon
+   behavior and registry mirror config. Before relying on `--no-cache` as "proof of a fresh build," confirm
+   network reachability to the registries the Dockerfile actually pulls from, and verify freshness directly
+   against the artifact (file timestamp *inside* the running container, e.g. `docker exec <container> stat
+   <dll-or-bundle>`), never against the build log's own claim of success alone.
 
 ---
 
