@@ -80,6 +80,19 @@ The final bundle must include:
 - Security, UX, performance, runtime, and tenant/money/inventory evidence where relevant.
 - Final Senior Monitor decision.
 
+## Skill visibility in git worktrees
+
+A background agent running inside an isolated `git worktree` (e.g. via the `Agent` tool's
+`isolation: "worktree"`) shares the repository's git history but gets its own working-tree checkout. If
+`.claude/skills/` (this skill, and any sibling skill) is itself git-tracked, the worktree checkout *does* contain
+it at the same relative path, and the skill loads normally. If it is instead untracked (local-only, `.gitignore`d,
+or living outside the repo's tracked tree — e.g. synced only to the main checkout by an external tool), a
+worktree agent will not see it at all, and silently falls back to no skill guidance rather than erroring loudly.
+**Before delegating work into an isolated worktree, confirm `git ls-files .claude/skills` returns the expected
+files from the repository root** — a worktree inherits only what git tracks, never what merely exists on disk in
+the main checkout. If a needed skill file is untracked, either track it (if it contains no secrets/local paths)
+or pass its essential content inline in the agent's prompt instead of assuming the worktree can load it.
+
 ## Safety rules
 
 - Subagents never expand scope, authorize production testing, push code, or certify their own changes.

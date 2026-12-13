@@ -1,8 +1,20 @@
 <!-- Created By: Karim-(KaReem Elhlag)-Abdelhady -->
 
-# kmg-agent-skill: Deliverable Summary (v2.7.0)
+# kmg-agent-skill: Deliverable Summary (v2.8.0)
 
 **Owner:** Karim-(KaReem Elhlag)-Abdelhady
+
+## What changed in 2.8.0
+- **Team mode:** `TEAM_WORKFLOW.md` and `templates/team.md`. Six role slots (owner, pm, backend, frontend, qa, devops); each stage
+  R0 to R10 has an owner and a hand-off (with the old P0 to P11 names alongside); the owner approves the plan and the release;
+  nobody reviews or certifies their own work. Each role has a reading set, so it opens a fraction of the documentation.
+- **Stack rules:** `STACK_RULES.md`. Which tool for which surface (Next.js only for public pages that need search engines,
+  React + Vite for dashboards and internal systems, Flutter for mobile, .NET 8 + EF Core + PostgreSQL), then the specifics of
+  each, xUnit and Playwright, CI and Docker. Stated as team decisions, not enforced by `kmg.py`. New CI templates
+  `ci-web.yml` and `ci-flutter.yml` with path filters.
+- **Leaner entry point:** `SKILL.md` points to the team and stack files; the two Docker failure modes moved to `PLAYBOOK.md` §2
+  (rules 7 and 8) and the worktree note moved to `MULTI_AGENT_ORCHESTRATION.md`, so the always-loaded file is shorter.
+- Role files (`dotnet`, `frontend`, `flutter`) and `CLEAN_FRONTEND.md` point to their `STACK_RULES.md` sections.
 
 ## What changed in 2.7.0
 - **Clean frontend code:** `CLEAN_FRONTEND.md`. Section 1 (any stack): one source of truth, drafts apart from saved data, derived
@@ -38,10 +50,10 @@
 | File | Role |
 |---|---|
 | `SKILL.md` | Lean entry point: onboarding check, loop, budgets, non-negotiables, routing |
-| `ONBOARDING.md`, `REQUEST_LIFECYCLE.md`, `FEATURE_WORKFLOWS.md`, `CHECKS.md`, `ANTI_SLOP.md`, `UI_UX_WORKFLOW.md`, `CLEAN_FRONTEND.md` | Operating documents |
+| `ONBOARDING.md`, `TEAM_WORKFLOW.md`, `STACK_RULES.md`, `REQUEST_LIFECYCLE.md`, `FEATURE_WORKFLOWS.md`, `CHECKS.md`, `ANTI_SLOP.md`, `UI_UX_WORKFLOW.md`, `CLEAN_FRONTEND.md` | Operating documents |
 | `PLAYBOOK.md`, `QUALITY_GATES.md`, `PERFORMANCE.md`, `NETWORK_AND_JOBS.md`, `SERVICE_EXTRACTION_PLAYBOOK.md` | Reference rules |
 | `MULTI_AGENT_ORCHESTRATION.md`, `SENIOR_MONITOR.md`, `roles/*.md` | Council, certification rubric, six roles |
-| `templates/*` | structure, business, workflow, feature-review, plan/review templates, ui-brief, ui-review, ci-dotnet.yml, pre-commit.sh, commit-msg.sh |
+| `templates/*` | structure, business, workflow, feature-review, plan/review templates, ui-brief, ui-review, team.md, ci-dotnet.yml, ci-web.yml, ci-flutter.yml, pre-commit.sh, commit-msg.sh |
 | `scripts/kmg.py`, `scripts/kmg/*.py`, `scripts/kmg.ps1` | The engine (onboard, slop, verify, request, certify, status) |
 | `scripts/check-env.ps1`, `smart-search.ps1`, `read-blueprints.ps1`, `init-temp.*`, `run-task-pipeline.ps1`, `senior-monitor.ps1`, `validate-quality-gates.ps1` | PowerShell helpers |
 | `project.config.example`, `field-lessons.example`, `.gitignore`, `agents/openai.yaml` | Local-layer templates and agent config |

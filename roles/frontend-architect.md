@@ -2,8 +2,9 @@
 
 # Frontend Software Architect Role
 
-Use this role when React, TypeScript, Vite, Tailwind, browser state, accessibility, or frontend/API contracts are
-touched.
+Use this role when React, Next.js, TypeScript, Vite, Tailwind, browser state, accessibility, or frontend/API contracts are
+touched. Which app a screen belongs to (Next.js for public pages that need search engines, React + Vite for dashboards
+and internal systems) and the specifics of each: `STACK_RULES.md` sections 1, 3 and 4; Playwright: section 6.
 
 ## Responsibilities
 

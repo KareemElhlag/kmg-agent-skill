@@ -4,7 +4,8 @@
 Load with `roles/frontend-architect.md` or `roles/flutter-dart-architect.md` when screens, components or client state
 change. Section 1 applies to every stack; section 2 only to React. States and copy are specified in `UI_UX_WORKFLOW.md`;
 what not to write is in `ANTI_SLOP.md`. A repository that already chose other tools keeps them: record the trade-off
-before changing direction (`SKILL.md`, role routing).
+before changing direction (`SKILL.md`, role routing). Section 2 holds for React + Vite apps and inside Next.js client
+components; what is specific to Vite, Next.js and Flutter is in `STACK_RULES.md` sections 3 to 5.
 
 ## 1. Principles (any language, any framework)
 
